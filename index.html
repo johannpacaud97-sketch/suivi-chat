@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="color-scheme" content="light" />
+  <meta name="theme-color" content="#f5f1ea" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Suivi Chat" />
+  <title>Suivi Repas & Bien-être Chat</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg-page: #f5f1ea;
+      --bg-card: #ece7dc;
+      --bg-btn: #fbf9f5;
+      --sage: #6b7f63;
+      --sage-dark: #56684f;
+      --text-main: #2f2c27;
+      --text-muted: #7c756a;
+      --border-soft: #ded7c9;
+      --danger: #b45348;
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      background-color: #f5f1ea !important;
+      color: #2f2c27 !important;
+    }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      padding: env(safe-area-inset-top) 14px calc(14px + env(safe-area-inset-bottom)) 14px;
+    }
+    .app {
+      width: 100%;
+      max-width: 440px;
+      min-height: calc(100dvh - 28px);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .header {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 4px;
+    }
+    .nav-arrows { display: flex; align-items: center; gap: 10px; }
+    .icon-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-main);
+      font-size: 22px;
+      line-height: 1;
+      padding: 6px;
+      cursor: pointer;
+      border-radius: 10px;
+    }
+    .cat-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .cat-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 2px solid var(--bg-btn);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+      background: #dfd8ca;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      overflow: hidden;
+    }
+    .cat-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .cat-name-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      max-width: 110px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .header-right { display: flex; align-items: center; gap: 8px; text-align: right; }
+    .date-main { font-size: 17px; font-weight: 600; line-height: 1.15; }
+    .date-sub { font-size: 12px; color: var(--text-muted); }
+    .dl-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid var(--border-soft);
+      background: var(--bg-btn);
+      color: var(--text-main);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    .notebook {
+      flex: 1;
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-height: 290px;
+    }
+    .entries-list { display: flex; flex-direction: column; gap: 14px; }
+    .entry-row {
+      display: grid;
+      grid-template-columns: 52px 14px 1fr 28px;
+      align-items: start;
+      gap: 8px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(124, 117, 106, 0.14);
+    }
+    .entry-row:last-child { border-bottom: none; padding-bottom: 2px; }
+    .entry-time { font-size: 17px; font-weight: 500; font-variant-numeric: tabular-nums; }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--sage);
+      margin-top: 8px;
+      justify-self: center;
+    }
+    .dot.vomi { background: var(--danger); }
+    .entry-title { font-size: 16px; font-weight: 500; }
+    .entry-detail { font-size: 14px; color: var(--text-muted); margin-top: 2px; }
+    .delete-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 18px;
+      cursor: pointer;
+      border-radius: 8px;
+    }
+    .empty-msg { color: var(--text-muted); font-size: 14px; text-align: center; padding: 18px 8px; }
+    .next-meal-box {
+      border: 1.5px dashed #c8bfa9;
+      background: rgba(251, 249, 245, 0.55);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .next-meal-box.overdue { border-color: var(--danger); background: rgba(180, 83, 72, 0.08); }
+    .clock-badge {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 1.5px solid #9e947f;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      color: #8c826e;
+      flex-shrink: 0;
+    }
+    .next-meal-title { font-size: 15px; font-weight: 500; }
+    .next-meal-sub { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+    .toast {
+      font-size: 13px;
+      text-align: center;
+      color: #fbf9f5;
+      background: #2f2c27;
+      padding: 8px 12px;
+      border-radius: 12px;
+      display: none;
+    }
+    .toast.show { display: block; }
+    .footer {
+      display: grid;
+      grid-template-columns: 74px 1.25fr 1fr;
+      gap: 10px;
+      align-items: stretch;
+      min-height: 154px;
+    }
+    .left-stack { display: flex; flex-direction: column; gap: 8px; }
+    .small-action {
+      flex: 1;
+      background: var(--bg-btn);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+      color: var(--text-main);
+      font-size: 12px;
+      padding: 6px;
+    }
+    .small-action.active-time { border-color: var(--sage); background: #e9efe6; }
+    .small-action span.sym {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 1.5px solid #8c826e;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+    }
+    .small-action.vomi span.sym { border-color: var(--danger); color: var(--danger); font-weight: 700; }
+    .feed-btn {
+      background: var(--sage);
+      color: #fff;
+      border: none;
+      border-radius: 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 18px;
+      font-weight: 500;
+      cursor: pointer;
+      padding: 14px 10px;
+    }
+    .feed-btn svg { width: 34px; height: 34px; stroke: #fff; fill: none; stroke-width: 2; }
+    .food-stack { display: flex; flex-direction: column; gap: 8px; }
+    .food-chip {
+      flex: 1;
+      background: var(--bg-btn);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-sm);
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      font-size: 14px;
+      color: var(--text-main);
+      user-select: none;
+    }
+    .box-check {
+      width: 18px;
+      height: 18px;
+      border-radius: 5px;
+      border: 1.5px solid #8c826e;
+      background: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: transparent;
+      flex-shrink: 0;
+    }
+    .box-check::after { content: ""; }
+    .food-chip.checked {
+      border-color: var(--sage);
+      background: #e6eee2;
+      font-weight: 500;
+    }
+    .food-chip.checked .box-check {
+      background: var(--sage);
+      border-color: var(--sage);
+      color: #ffffff;
+    }
+    .food-chip.checked .box-check::after { content: "✓"; }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(35, 32, 27, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 400px;
+      background: var(--bg-page);
+      color: var(--text-main);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 88dvh;
+      overflow-y: auto;
+    }
+    .modal h3 { margin: 0; font-size: 18px; }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label { font-size: 13px; color: var(--text-muted); }
+    .field input {
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border-soft);
+      background: var(--bg-btn);
+      color: var(--text-main);
+      font-size: 15px;
+    }
+    .photo-picker-row { display: flex; align-items: center; gap: 12px; }
+    .photo-preview {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: #dfd8ca;
+      border: 1px solid var(--border-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      font-size: 24px;
+      flex-shrink: 0;
+    }
+    .photo-preview img { width: 100%; height: 100%; object-fit: cover; }
+    .modal-actions { display: flex; gap: 8px; justify-content: flex-end; }
+    .btn-sec {
+      padding: 9px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border-soft);
+      background: var(--bg-btn);
+      color: var(--text-main);
+      cursor: pointer;
+    }
+    .btn-pri {
+      padding: 9px 16px;
+      border-radius: 12px;
+      border: none;
+      background: var(--sage);
+      color: #fff;
+      cursor: pointer;
+      font-weight: 500;
+    }
+    .info-box {
+      background: var(--bg-card);
+      border-radius: 14px;
+      padding: 12px;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="nav-arrows">
+        <button class="icon-btn" id="prevDayBtn" type="button">&lt;</button>
+        <button class="icon-btn" id="nextDayBtn" type="button">&gt;</button>
+      </div>
+      <div class="cat-center" id="openSettingsBtn">
+        <div class="cat-avatar" id="catAvatar">🐱</div>
+        <div class="cat-name-sub" id="catNameSub">Minou</div>
+      </div>
+      <div class="header-right">
+        <div>
+          <div class="date-main" id="dateMain">27 nov.</div>
+          <div class="date-sub" id="dateSub">Aujourd'hui</div>
+        </div>
+        <button class="dl-btn" id="openInstallBtn" type="button">⤓</button>
+      </div>
+    </header>
+    <main class="notebook">
+      <div class="entries-list" id="entriesList"></div>
+      <div class="next-meal-box" id="nextMealBox" style="display:none;">
+        <div class="clock-badge">◷</div>
+        <div>
+          <div class="next-meal-title" id="nextMealTitle"></div>
+          <div class="next-meal-sub" id="nextMealSub"></div>
+        </div>
+      </div>
+      <div class="toast" id="toast"></div>
+    </main>
+    <footer class="footer">
+      <div class="left-stack">
+        <button class="small-action" id="timeBtn" type="button">
+          <span class="sym">◷</span>
+          <span id="timeBtnLabel">Heure</span>
+        </button>
+        <button class="small-action vomi" id="vomiBtn" type="button">
+          <span class="sym">!</span>
+          <span>Vomi</span>
+        </button>
+      </div>
+      <button class="feed-btn" id="feedBtn" type="button">
+        <svg viewBox="0 0 24 24">
+          <path d="M4 3v7a3 3 0 0 0 3 3v8M7 3v4M10 3v4" />
+          <path d="M17 3c0 4-2 6-2 9h2v9M20 3v18" />
+          <path d="M3 21L21 3" />
+        </svg>
+        <span>Chat nourri</span>
+      </button>
+      <div class="food-stack">
+        <button class="food-chip" type="button" data-food="Croquettes">
+          <span class="box-check"></span>
+          <span>Croquettes</span>
+        </button>
+        <button class="food-chip" type="button" data-food="Pâtée">
+          <span class="box-check"></span>
+          <span>Pâtée</span>
+        </button>
+        <button class="food-chip" type="button" data-food="Lait">
+          <span class="box-check"></span>
+          <span>Lait</span>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <div class="modal-backdrop" id="timeModal">
+    <div class="modal">
+      <h3>Choisir l'heure</h3>
+      <div class="field">
+        <label for="customTimeInput">Heure de la note</label>
+        <input type="time" id="customTimeInput" />
+      </div>
+      <div class="modal-actions">
+        <button class="btn-sec" id="resetTimeBtn" type="button">Heure actuelle</button>
+        <button class="btn-pri" id="saveTimeBtn" type="button">Valider</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal">
+      <h3>Paramètres du foyer</h3>
+      <div class="field">
+        <label>Photo locale du chat</label>
+        <div class="photo-picker-row">
+          <div class="photo-preview" id="settingsPhotoPreview">🐱</div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;">
+            <button class="btn-sec" id="choosePhotoBtn" type="button">Choisir une photo</button>
+            <button class="btn-sec" id="removePhotoBtn" type="button">Retirer</button>
+          </div>
+          <input type="file" id="catPhotoInput" accept="image/*" style="position:fixed;left:-9999px;opacity:0;" />
+        </div>
+      </div>
+      <div class="field">
+        <label for="catNameInput">Nom du chat</label>
+        <input type="text" id="catNameInput" maxlength="30" />
+      </div>
+      <div class="field">
+        <label for="intervalInput">Intervalle entre repas (heures)</label>
+        <input type="number" id="intervalInput" min="1" max="24" step="0.5" />
+      </div>
+      <div class="field">
+        <label for="householdCodeInput">Code du foyer (1 à 10 personnes)</label>
+        <input type="text" id="householdCodeInput" maxlength="24" />
+      </div>
+      <div class="info-box">
+        <strong>Synchronisation JSONBin.io gratuite :</strong>
+        <div class="field" style="margin-top:8px;">
+          <label for="jbBinIdInput">JSONBin Bin ID</label>
+          <input type="text" id="jbBinIdInput" placeholder="Ex: 6747a1b2e41b4d34e4..." />
+        </div>
+        <div class="field" style="margin-top:6px;">
+          <label for="jbKeyInput">JSONBin X-Master-Key</label>
+          <input type="text" id="jbKeyInput" placeholder="$2a$10$..." />
+        </div>
+        <div style="margin-top:8px;display:flex;align-items:center;gap:8px;">
+          <button class="btn-sec" id="testSyncBtn" type="button">Tester la connexion</button>
+          <span id="syncStatusText" style="font-size:12px;"></span>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-sec" id="closeSettingsBtn" type="button">Fermer</button>
+        <button class="btn-pri" id="saveSettingsBtn" type="button">Enregistrer</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="installModal">
+    <div class="modal">
+      <h3>Installer l'application</h3>
+      <div class="info-box"><strong>iPhone (Safari) :</strong> Partager → <em>Sur l'écran d'accueil</em>.</div>
+      <div class="info-box"><strong>Android (Chrome) :</strong> Menu ⋮ → <em>Installer l'application</em>.</div>
+      <div class="info-box"><strong>APK Android :</strong> <a href="suivi-chat.apk" download>Télécharger suivi-chat.apk</a></div>
+      <div class="modal-actions">
+        <button class="btn-pri" id="closeInstallBtn" type="button">Compris</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "suivi_chat_state_v2";
+    const channel = ("BroadcastChannel" in window) ? new BroadcastChannel("suivi_chat_sync") : null;
+    let selectedFoodsSet = new Set();
+
+    function formatLocalDateKey(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, "0");
+      const d = String(date.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function getTodayKey(offsetDays = 0) {
+      const d = new Date();
+      d.setDate(d.getDate() + offsetDays);
+      return formatLocalDateKey(d);
+    }
+
+    function formatDateLabel(dateKey) {
+      const [y, m, day] = dateKey.split("-").map(Number);
+      const d = new Date(y, m - 1, day);
+      const shortDate = d.toLocaleDateString("fr-FR", { day: "numeric", month: "short" }).replace(".", "");
+      const todayKey = getTodayKey(0);
+      const yesterdayKey = getTodayKey(-1);
+      const tomorrowKey = getTodayKey(1);
+      let sub = d.toLocaleDateString("fr-FR", { weekday: "short" });
+      if (dateKey === todayKey) sub = "Aujourd'hui";
+      else if (dateKey === yesterdayKey) sub = "Hier";
+      else if (dateKey === tomorrowKey) sub = "Demain";
+      return { main: shortDate, sub };
+    }
+
+    function getNowHHMM() {
+      return new Date().toTimeString().slice(0, 5);
+    }
+
+    function addHoursToHHMM(hhmm, hoursToAdd) {
+      const [h, m] = hhmm.split(":").map(Number);
+      const totalMinutes = Math.round(h * 60 + m + Number(hoursToAdd) * 60);
+      const norm = ((totalMinutes % 1440) + 1440) % 1440;
+      const outH = String(Math.floor(norm / 60)).padStart(2, "0");
+      const outM = String(norm % 60).padStart(2, "0");
+      return { time: `${outH}:${outM}`, totalMinutes };
+    }
+
+    let state = {
+      selectedDate: getTodayKey(0),
+      customTime: "",
+      settings: {
+        catName: "Minou",
+        intervalHours: 5,
+        householdCode: "FOYER-1",
+        localPhoto: "",
+        jbBinId: "",
+        jbKey: ""
+      },
+      notesByHousehold: { "FOYER-1": {} },
+      notifiedTargetKey: ""
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = { ...state, ...parsed, settings: { ...state.settings, ...(parsed.settings || {}) } };
+        }
+      } catch (e) {}
+      if (!state.selectedDate) state.selectedDate = getTodayKey(0);
+      if (!state.settings.householdCode) state.settings.householdCode = "FOYER-1";
+      if (!state.notesByHousehold[state.settings.householdCode]) {
+        state.notesByHousehold[state.settings.householdCode] = {};
+      }
+    }
+
+    function saveState(broadcast = true) {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      if (broadcast && channel) channel.postMessage({ type: "STATE_UPDATED", payload: state });
+      syncToJsonBinIfConfigured();
+    }
+
+    async function fetchJsonBinRecord(binId, key) {
+      const res = await fetch(`https://api.jsonbin.io/v3/b/${encodeURIComponent(binId)}/latest`, {
+        headers: { "X-Master-Key": key }
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      return (data && typeof data.record === "object" && data.record !== null) ? data.record : {};
+    }
+
+    async function syncToJsonBinIfConfigured() {
+      const { jbBinId, jbKey, householdCode, catName, intervalHours } = state.settings;
+      if (!jbBinId || !jbKey) return;
+      try {
+        let remoteAll = {};
+        try {
+          remoteAll = await fetchJsonBinRecord(jbBinId, jbKey);
+        } catch (e) {}
+
+        remoteAll[householdCode] = {
+          catName,
+          intervalHours,
+          days: state.notesByHousehold[householdCode] || {},
+          updatedAt: new Date().toISOString()
+        };
+
+        await fetch(`https://api.jsonbin.io/v3/b/${encodeURIComponent(jbBinId)}`, {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            "X-Master-Key": jbKey
+          },
+          body: JSON.stringify(remoteAll)
+        });
+      } catch (e) {}
+    }
+
+    async function pullFromJsonBinIfConfigured() {
+      const { jbBinId, jbKey, householdCode } = state.settings;
+      if (!jbBinId || !jbKey) return;
+      try {
+        const remoteAll = await fetchJsonBinRecord(jbBinId, jbKey);
+        const householdData = remoteAll[householdCode];
+        if (householdData && typeof householdData === "object") {
+          if (householdData.catName) state.settings.catName = householdData.catName;
+          if (householdData.intervalHours) state.settings.intervalHours = householdData.intervalHours;
+          if (householdData.days && typeof householdData.days === "object") {
+            state.notesByHousehold[householdCode] = householdData.days;
+          }
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+          render();
+        }
+      } catch (e) {}
+    }
+
+    if (channel) {
+      channel.onmessage = (ev) => {
+        if (ev.data && ev.data.type === "STATE_UPDATED" && ev.data.payload) {
+          state = ev.data.payload;
+          render();
+        }
+      };
+    }
+
+    function getCurrentDayEntries() {
+      const code = state.settings.householdCode;
+      if (!state.notesByHousehold[code]) state.notesByHousehold[code] = {};
+      if (!state.notesByHousehold[code][state.selectedDate]) state.notesByHousehold[code][state.selectedDate] = [];
+      return state.notesByHousehold[code][state.selectedDate];
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function playAlertChime() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(660, ctx.currentTime);
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.25);
+      } catch (e) {}
+    }
+
+    function requestNotificationPermissionIfNeeded() {
+      if ("Notification" in window && Notification.permission === "default") {
+        Notification.requestPermission().catch(() => {});
+      }
+    }
+
+    function triggerMealReminder(targetTimeStr) {
+      const key = `${state.selectedDate}_${targetTimeStr}`;
+      if (state.notifiedTargetKey === key) return;
+      state.notifiedTargetKey = key;
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      playAlertChime();
+      showToast(`Heure du repas (${targetTimeStr}) pour ${state.settings.catName} !`);
+      if ("Notification" in window && Notification.permission === "granted") {
+        try {
+          new Notification(`Repas de ${state.settings.catName}`, {
+            body: `Il est l'heure du repas prévu à ${targetTimeStr}.`
+          });
+        } catch (e) {}
+      }
+    }
+
+    function syncFoodChipsUI() {
+      document.querySelectorAll(".food-chip").forEach((chip) => {
+        const food = chip.getAttribute("data-food");
+        chip.classList.toggle("checked", selectedFoodsSet.has(food));
+      });
+    }
+
+    function addEntry(type, foods = []) {
+      const time = state.customTime || getNowHHMM();
+      const entries = getCurrentDayEntries();
+      entries.push({
+        id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+        type,
+        time,
+        foods
+      });
+      entries.sort((a, b) => a.time.localeCompare(b.time));
+      state.customTime = "";
+      document.getElementById("customTimeInput").value = "";
+      saveState(true);
+      render();
+    }
+
+    function deleteEntry(id) {
+      const entries = getCurrentDayEntries();
+      const idx = entries.findIndex((e) => e.id === id);
+      if (idx !== -1) {
+        entries.splice(idx, 1);
+        saveState(true);
+        render();
+      }
+    }
+
+    function renderPhotoHolders() {
+      const html = state.settings.localPhoto
+        ? `<img src="${state.settings.localPhoto}" alt="Chat" />`
+        : "🐱";
+      document.getElementById("catAvatar").innerHTML = html;
+      const prev = document.getElementById("settingsPhotoPreview");
+      if (prev) prev.innerHTML = html;
+    }
+
+    function render() {
+      const { main, sub } = formatDateLabel(state.selectedDate);
+      document.getElementById("dateMain").textContent = main;
+      document.getElementById("dateSub").textContent = sub;
+      document.getElementById("catNameSub").textContent = state.settings.catName || "Mon chat";
+      renderPhotoHolders();
+      syncFoodChipsUI();
+
+      const timeBtn = document.getElementById("timeBtn");
+      const timeLabel = document.getElementById("timeBtnLabel");
+      if (state.customTime) {
+        timeBtn.classList.add("active-time");
+        timeLabel.textContent = state.customTime;
+      } else {
+        timeBtn.classList.remove("active-time");
+        timeLabel.textContent = "Heure";
+      }
+
+      const entries = getCurrentDayEntries();
+      const listEl = document.getElementById("entriesList");
+      listEl.innerHTML = "";
+
+      if (entries.length === 0) {
+        listEl.innerHTML = `<div class="empty-msg">Aucun enregistrement pour cette journée.</div>`;
+      } else {
+        entries.forEach((entry) => {
+          const row = document.createElement("div");
+          row.className = "entry-row";
+          const isMeal = entry.type === "meal";
+          row.innerHTML = `
+            <div class="entry-time">${entry.time}</div>
+            <div class="dot ${isMeal ? "" : "vomi"}"></div>
+            <div>
+              <div class="entry-title">${isMeal ? "Repas" : "Vomissement"}</div>
+              <div class="entry-detail">${isMeal ? (entry.foods || []).join(", ") : "Épisode noté"}</div>
+            </div>
+            <button class="delete-btn" type="button" aria-label="Supprimer">×</button>
+          `;
+          row.querySelector(".delete-btn").addEventListener("click", () => deleteEntry(entry.id));
+          listEl.appendChild(row);
+        });
+      }
+
+      const meals = entries.filter((e) => e.type === "meal");
+      const nextBox = document.getElementById("nextMealBox");
+      const nextTitle = document.getElementById("nextMealTitle");
+      const nextSub = document.getElementById("nextMealSub");
+
+      if (meals.length > 0 && state.selectedDate === getTodayKey(0)) {
+        const lastMeal = meals[meals.length - 1];
+        const calc = addHoursToHHMM(lastMeal.time, state.settings.intervalHours || 5);
+        nextBox.style.display = "flex";
+        nextTitle.textContent = `Prochain repas à ${calc.time}`;
+        const now = new Date();
+        const nowMin = now.getHours() * 60 + now.getMinutes();
+        const diffMin = calc.totalMinutes - nowMin;
+
+        if (diffMin > 0) {
+          nextBox.classList.remove("overdue");
+          const h = Math.floor(diffMin / 60);
+          const m = diffMin % 60;
+          nextSub.textContent = h > 0 ? `dans ${h} h ${m} min` : `dans ${m} min`;
+        } else if (diffMin === 0) {
+          nextBox.classList.add("overdue");
+          nextSub.textContent = "c'est l'heure maintenant";
+          triggerMealReminder(calc.time);
+        } else {
+          nextBox.classList.add("overdue");
+          const overdueMin = Math.abs(diffMin);
+          nextSub.textContent = `heure dépassée depuis ${overdueMin} min`;
+          if (overdueMin <= 2) triggerMealReminder(calc.time);
+        }
+      } else {
+        nextBox.style.display = "none";
+      }
+    }
+
+    document.getElementById("prevDayBtn").addEventListener("click", () => {
+      const [y, m, d] = state.selectedDate.split("-").map(Number);
+      state.selectedDate = formatLocalDateKey(new Date(y, m - 1, d - 1));
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      pullFromJsonBinIfConfigured();
+      render();
+    });
+
+    document.getElementById("nextDayBtn").addEventListener("click", () => {
+      const [y, m, d] = state.selectedDate.split("-").map(Number);
+      state.selectedDate = formatLocalDateKey(new Date(y, m - 1, d + 1));
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      pullFromJsonBinIfConfigured();
+      render();
+    });
+
+    document.querySelectorAll(".food-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        const food = chip.getAttribute("data-food");
+        if (selectedFoodsSet.has(food)) selectedFoodsSet.delete(food);
+        else selectedFoodsSet.add(food);
+        syncFoodChipsUI();
+      });
+    });
+
+    document.getElementById("feedBtn").addEventListener("click", () => {
+      const foods = Array.from(selectedFoodsSet);
+      if (foods.length === 0) {
+        showToast("Cochez au moins un aliment (Croquettes, Pâtée ou Lait).");
+        return;
+      }
+      requestNotificationPermissionIfNeeded();
+      addEntry("meal", foods);
+      selectedFoodsSet.clear();
+      syncFoodChipsUI();
+      showToast(`Repas enregistré (${foods.join(", ")})`);
+    });
+
+    document.getElementById("vomiBtn").addEventListener("click", () => {
+      addEntry("vomi", []);
+      showToast("Épisode de vomissement enregistré.");
+    });
+
+    const timeModal = document.getElementById("timeModal");
+    document.getElementById("timeBtn").addEventListener("click", () => {
+      document.getElementById("customTimeInput").value = state.customTime || getNowHHMM();
+      timeModal.classList.add("open");
+    });
+    document.getElementById("resetTimeBtn").addEventListener("click", () => {
+      state.customTime = "";
+      document.getElementById("customTimeInput").value = "";
+      timeModal.classList.remove("open");
+      render();
+    });
+    document.getElementById("saveTimeBtn").addEventListener("click", () => {
+      state.customTime = document.getElementById("customTimeInput").value || "";
+      timeModal.classList.remove("open");
+      render();
+    });
+
+    const settingsModal = document.getElementById("settingsModal");
+    document.getElementById("openSettingsBtn").addEventListener("click", () => {
+      document.getElementById("catNameInput").value = state.settings.catName || "";
+      document.getElementById("intervalInput").value = state.settings.intervalHours || 5;
+      document.getElementById("householdCodeInput").value = state.settings.householdCode || "FOYER-1";
+      document.getElementById("jbBinIdInput").value = state.settings.jbBinId || "";
+      document.getElementById("jbKeyInput").value = state.settings.jbKey || "";
+      document.getElementById("syncStatusText").textContent = "";
+      renderPhotoHolders();
+      settingsModal.classList.add("open");
+    });
+    document.getElementById("closeSettingsBtn").addEventListener("click", () => settingsModal.classList.remove("open"));
+
+    const photoInput = document.getElementById("catPhotoInput");
+    document.getElementById("choosePhotoBtn").addEventListener("click", () => {
+      photoInput.value = "";
+      photoInput.click();
+    });
+
+    document.getElementById("removePhotoBtn").addEventListener("click", () => {
+      state.settings.localPhoto = "";
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      renderPhotoHolders();
+      showToast("Photo retirée.");
+    });
+
+    function compressImageToDataURL(file, maxSize = 200) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = reject;
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = reject;
+          img.onload = () => {
+            const canvas = document.createElement("canvas");
+            const scale = Math.min(maxSize / img.width, maxSize / img.height, 1);
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", 0.8));
+          };
+          img.src = String(reader.result || "");
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    photoInput.addEventListener("change", async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      try {
+        const compressed = await compressImageToDataURL(file, 200);
+        state.settings.localPhoto = compressed;
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+        renderPhotoHolders();
+        showToast("Photo du chat mise à jour.");
+      } catch (err) {
+        showToast("Impossible de charger cette photo.");
+      }
+    });
+
+    document.getElementById("testSyncBtn").addEventListener("click", async () => {
+      const binId = document.getElementById("jbBinIdInput").value.trim();
+      const key = document.getElementById("jbKeyInput").value.trim();
+      const statusEl = document.getElementById("syncStatusText");
+      if (!binId || !key) {
+        statusEl.textContent = "Renseignez Bin ID et clé.";
+        return;
+      }
+      statusEl.textContent = "Test...";
+      try {
+        await fetchJsonBinRecord(binId, key);
+        statusEl.textContent = "Connexion OK !";
+      } catch (e) {
+        statusEl.textContent = `Échec (${e.message})`;
+      }
+    });
+
+    document.getElementById("saveSettingsBtn").addEventListener("click", () => {
+      const newName = document.getElementById("catNameInput").value.trim() || "Minou";
+      const newInterval = Math.max(0.5, Math.min(24, parseFloat(document.getElementById("intervalInput").value) || 5));
+      const newCode = (document.getElementById("householdCodeInput").value.trim() || "FOYER-1").toUpperCase();
+      state.settings.catName = newName;
+      state.settings.intervalHours = newInterval;
+      state.settings.householdCode = newCode;
+      state.settings.jbBinId = document.getElementById("jbBinIdInput").value.trim();
+      state.settings.jbKey = document.getElementById("jbKeyInput").value.trim();
+      if (!state.notesByHousehold[newCode]) state.notesByHousehold[newCode] = {};
+      saveState(true);
+      pullFromJsonBinIfConfigured();
+      settingsModal.classList.remove("open");
+      render();
+      showToast("Paramètres enregistrés.");
+    });
+
+    const installModal = document.getElementById("installModal");
+    document.getElementById("openInstallBtn").addEventListener("click", () => installModal.classList.add("open"));
+    document.getElementById("closeInstallBtn").addEventListener("click", () => installModal.classList.remove("open"));
+
+    [timeModal, settingsModal, installModal].forEach((m) => {
+      m.addEventListener("click", (e) => { if (e.target === m) m.classList.remove("open"); });
+    });
+
+    loadState();
+    render();
+    pullFromJsonBinIfConfigured();
+    setInterval(() => {
+      render();
+      pullFromJsonBinIfConfigured();
+    }, 15000);
+  </script>
+</body>
+</html>
